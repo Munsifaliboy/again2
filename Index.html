@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #2c2c2c;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        #todoInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        #todoList {
+            list-style: none;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 100px;
+        }
+
+        .todo-item {
+            background: #3d3d3d;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .todo-item:hover {
+            background: #4d4d4d;
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+            border-left-color: #4caf50;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1em;
+            color: #eee;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #444;
+            color: #bbb;
+            font-size: 0.9em;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            background: #e0e0e0;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .edit-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            margin-right: 5px;
+        }
+
+        .edit-btn:hover {
+            background: #45a049;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .undo-btn {
+            padding: 8px 15px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .undo-btn:hover {
+            background: #f57c00;
+        }
+
+        .undo-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            z-index: 999;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 My To-Do List</h1>
+        
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="todoInput" 
+                placeholder="Add a new task..."
+                autocomplete="off"
+            >
+            <button onclick="addTodo()">Add</button>
+        </div>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterTodos('all')">All</button>
+            <button class="filter-btn" onclick="filterTodos('active')">Active</button>
+            <button class="filter-btn" onclick="filterTodos('completed')">Completed</button>
+            <button class="undo-btn" id="undoBtn" onclick="undoDelete()" disabled>↶ Undo</button>
+        </div>
+
+        <ul id="todoList"></ul>
+        
+        <div id="emptyState" class="empty-state">
+            No tasks yet. Add one to get started! 🚀
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div>Total</div>
+                <div class="stat-number" id="totalCount">0</div>
+            </div>
+            <div class="stat">
+                <div>Completed</div>
+                <div class="stat-number" id="completedCount">0</div>
+            </div>
+            <div class="stat">
+                <div>Remaining</div>
+                <div class="stat-number" id="remainingCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Task</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editInput">Task Name</label>
+                    <input type="text" id="editInput" placeholder="Enter task name">
+                </div>
+                <div class="form-group">
+                    <label for="prioritySelect">Priority</label>
+                    <select id="prioritySelect">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-small btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button class="btn-small btn-primary" onclick="saveEditTodo()">Save</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const todoInput = document.getElementById('todoInput');
+        const todoList = document.getElementById('todoList');
+        const emptyState = document.getElementById('emptyState');
+        const totalCount = document.getElementById('totalCount');
+        const completedCount = document.getElementById('completedCount');
+        const remainingCount = document.getElementById('remainingCount');
+        const editModal = document.getElementById('editModal');
+        const editInput = document.getElementById('editInput');
+        const prioritySelect = document.getElementById('prioritySelect');
+        const undoBtn = document.getElementById('undoBtn');
+
+        let currentFilter = 'all';
+        let editingTodoId = null;
+        let deletedTodo = null;
+        let deletedIndex = null;
+
+        // Load todos from localStorage
+        function loadTodos() {
+            const saved = localStorage.getItem('todos');
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        // Save todos to localStorage
+        function saveTodos(todos) {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        // Add a new todo with validation
+        function addTodo() {
+            const text = todoInput.value.trim();
+            
+            if (!text) {
+                showToast('Please enter a task!');
+                return;
+            }
+
+            if (text.length > 100) {
+                showToast('Task is too long (max 100 characters)');
+                return;
+            }
+
+            const todos = loadTodos();
+            
+            // Prevent duplicates
+            if (todos.some(t => t.text.toLowerCase() === text.toLowerCase() && !t.completed)) {
+                showToast('This task already exists!');
+                return;
+            }
+
+            todos.push({
+                id: Date.now(),
+                text: text,
+                completed: false,
+                priority: 'medium',
+                created: new Date().toISOString()
+            });
+            
+            saveTodos(todos);
+            todoInput.value = '';
+            todoInput.focus();
+            renderTodos();
+            showToast('Task added successfully! ✓');
+        }
+
+        // Delete a todo with undo capability
+        function deleteTodo(id) {
+            const todos = loadTodos();
+            deletedIndex = todos.findIndex(todo => todo.id === id);
+            deletedTodo = todos[deletedIndex];
+            
+            todos.splice(deletedIndex, 1);
+            saveTodos(todos);
+            undoBtn.disabled = false;
+            renderTodos();
+            showToast('Task deleted. You can undo this action.');
+        }
+
+        // Undo last delete
+        function undoDelete() {
+            if (!deletedTodo) return;
+
+            const todos = loadTodos();
+            todos.splice(deletedIndex, 0, deletedTodo);
+            saveTodos(todos);
+            
+            deletedTodo = null;
+            deletedIndex = null;
+            undoBtn.disabled = true;
+            renderTodos();
+            showToast('Task restored! ↶');
+        }
+
+        // Toggle todo completion
+        function toggleTodo(id) {
+            const todos = loadTodos();
+            const todo = todos.find(todo => todo.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos(todos);
+                renderTodos();
+            }
+        }
+
+        // Open edit modal
+        function openEditModal(id) {
+            const todos = loadTodos();
+            const todo = todos.find(t => t.id === id);
+            
+            if (!todo) return;
+
+            editingTodoId = id;
+            editInput.value = todo.text;
+            prioritySelect.value = todo.priority || 'medium';
+            editModal.classList.add('show');
+            editInput.focus();
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            editModal.classList.remove('show');
+            editingTodoId = null;
+        }
+
+        // Save edited todo
+        function saveEditTodo() {
+            const text = editInput.value.trim();
+
+            if (!text) {
+                showToast('Task cannot be empty!');
+                return;
+            }
+
+            if (text.length > 100) {
+                showToast('Task is too long (max 100 characters)');
+                return;
+            }
+
+            const todos = loadTodos();
+            const todo = todos.find(t => t.id === editingTodoId);
+
+            if (todo) {
+                todo.text = text;
+                todo.priority = prioritySelect.value;
+                saveTodos(todos);
+                renderTodos();
+                closeEditModal();
+                showToast('Task updated! ✓');
+            }
+        }
+
+        // Filter todos
+        function filterTodos(filter) {
+            currentFilter = filter;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            event.target.classList.add('active');
+            renderTodos();
+        }
+
+        // Get filtered todos
+        function getFilteredTodos() {
+            const todos = loadTodos();
+
+            switch(currentFilter) {
+                case 'active':
+                    return todos.filter(t => !t.completed);
+                case 'completed':
+                    return todos.filter(t => t.completed);
+                default:
+                    return todos;
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const todos = loadTodos();
+            const total = todos.length;
+            const completed = todos.filter(todo => todo.completed).length;
+            const remaining = total - completed;
+
+            totalCount.textContent = total;
+            completedCount.textContent = completed;
+            remainingCount.textContent = remaining;
+        }
+
+        // Get priority badge HTML
+        function getPriorityBadge(priority) {
+            const badges = {
+                'high': '<span class="priority-badge priority-high">HIGH</span>',
+                'medium': '<span class="priority-badge priority-medium">MID</span>',
+                'low': '<span class="priority-badge priority-low">LOW</span>'
+            };
+            return badges[priority] || badges['medium'];
+        }
+
+        // Render todos
+        function renderTodos() {
+            const todos = getFilteredTodos();
+            todoList.innerHTML = '';
+
+            // Sort by priority: high > medium > low, and completed last
+            const sorted = todos.sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                
+                const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+                return (priorityOrder[a.priority] || 1) - (priorityOrder[b.priority] || 1);
+            });
+
+            sorted.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <input 
+                        type="checkbox" 
+                        class="todo-checkbox" 
+                        ${todo.completed ? 'checked' : ''}
+                        onchange="toggleTodo(${todo.id})"
+                    >
+                    <span class="todo-text">
+                        ${getPriorityBadge(todo.priority || 'medium')}
+                        ${escapeHtml(todo.text)}
+                    </span>
+                    <div class="action-buttons">
+                        <button class="edit-btn" onclick="openEditModal(${todo.id})">Edit</button>
+                        <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                    </div>
+                `;
+                todoList.appendChild(li);
+            });
+
+            emptyState.style.display = todos.length === 0 ? 'block' : 'none';
+            updateStats();
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Add todo on Enter key
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // Edit on Enter, cancel on Escape
+        editInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveEditTodo();
+            }
+        });
+
+        editModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+        });
+
+        // Close modal when clicking outside
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+        });
+
+        // Initial render
+        renderTodos();
+    </script>
+
+</body>
+</html>
